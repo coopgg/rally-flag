@@ -168,15 +168,21 @@
 
     // The share card.
     h += '<section class="panel-card wr-panel wr-share" id="wr-share" aria-labelledby="wr-h-share"><h2 class="wr-h" id="wr-h-share">Share card</h2>' +
-      '<div class="wr-share-body"><canvas id="wr-canvas" width="1080" height="1920" role="img" aria-label=""></canvas>' +
-      '<div class="wr-share-side"><div class="wr-seg" role="radiogroup" aria-label="Card shape"><button type="button" role="radio" aria-checked="true" data-shape="story">Story 9:16</button><button type="button" role="radio" aria-checked="false" data-shape="square">Square</button></div>' +
-      '<p class="wr-sub">Sized for an Instagram or TikTok story, or a square post. Your theme colour is the card\'s; change it in the site settings.</p>' +
+      // A scroll-snap row of the card in every theme: the one in the middle full size, its neighbours
+      // peeking at the edges, smaller and faded (scroll-driven, CSS; see wrapped.html).
+      '<div class="wr-share-body"><div class="wr-track" id="wr-track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Share card in each theme (scroll sideways)">' +
+      // Copies of the last two cards before the first and the first two after the last, so the row
+      // wraps around: landing on a copy swaps to the real card, which looks the same.
+      LOOP.map((i, k) => '<canvas class="wr-card" data-card="' + i + '"' + (k >= COPIES && k < COPIES + NT ? ' role="img" aria-label="' + CARD_THEMES[i].name + '"' : ' data-copy aria-hidden="true"') + "></canvas>").join("") + "</div>" +
+      '<p class="wr-theme-name" id="wr-theme-name" aria-live="polite"></p>' +
+      '<div class="wr-pager"><button type="button" class="wr-arrow" data-step="-1" aria-label="Previous theme"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<div class="wr-dots">' + CARD_THEMES.map((th, i) => '<button type="button" data-theme-i="' + i + '" style="--dot:' + th.accent + '" aria-label="' + th.name + '"></button>').join("") + "</div>" +
+      '<button type="button" class="wr-arrow" data-step="1" aria-label="Next theme"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>' +
+      '<div class="wr-seg" role="radiogroup" aria-label="Card shape"><button type="button" role="radio" aria-checked="true" data-shape="story">Story</button><button type="button" role="radio" aria-checked="false" data-shape="square">Square</button></div>' +
       '<div class="wr-actions"><button type="button" class="wr-btn" id="wr-save">Save image</button><button type="button" class="wr-btn ghost" id="wr-send" hidden>Share…</button><button type="button" class="wr-btn ghost" id="wr-copy">Copy link</button></div>' +
-      '<p class="wr-sub" id="wr-share-msg" aria-live="polite"></p></div></div></section>';
+      '<p class="wr-sub" id="wr-share-msg" aria-live="polite"></p></div></section>';
 
-    h += '<p class="wr-note">From Bungie\'s public stats for ' + r.year + " (UTC). A clear is a finished raid or dungeon, checkpoint runs included; low-man, flawless and fastest need a run started from the beginning (the rules " +
-      '<a href="report.html">the Raid &amp; Dungeon Report</a> and d2lowman.report use). Percentages compare this year\'s numbers with the other players looked up here: each is stored under a scrambled id with no name' +
-      (t && t.n ? " (" + n(t.n) + " players so far)" : "") + ".</p>";
+    h += '<p class="wr-foot">From Bungie\'s public stats for ' + r.year + ". Percentages compare you with other players looked up here; no names are kept.</p>";
     $("wr-out").innerHTML = h;
     const live = $("wr-live"); live.textContent = ""; setTimeout(() => { live.textContent = name + ": " + r.title.title + ". " + plural(r.raids.clears, "raid clear", "raid clears") + ", " + plural(r.dungeons.clears, "dungeon clear", "dungeon clears") + ", " + plural(r.hours, "hour", "hours") + "."; }, 50);
   }
@@ -190,11 +196,11 @@
     h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-low"><h2 class="wr-h" id="wr-h-low">Low-man &amp; flawless</h2>' +
       '<p class="wr-big"><b>' + n(r.lowman.total) + "</b> low-man " + (r.lowman.total === 1 ? "clear" : "clears") + '</p><p class="wr-sub">' + plural(r.flawless.total, "flawless clear", "flawless clears") + " (nobody died)</p>" +
       (r.lowman.byActivity.length ? '<ul class="wr-rows">' + r.lowman.byActivity.sort((a, b) => Object.values(b.badges).reduce((x, y) => x + y, 0) - Object.values(a.badges).reduce((x, y) => x + y, 0)).map(a => "<li><span>" + linkTo(a.kind, a.slug, a.name) + '</span><span class="wr-badges">' + badges(a.badges) + "</span></li>").join("") + "</ul>"
-        : '<p class="wr-note">A low-man is up to two players in a dungeon, three in a raid, four in Salvation\'s Edge.</p>') + "</section>";
+        : '<p class="wr-note">Counted like d2lowman.report: a solo dungeon, or a raid with three players or fewer (four in Salvation\'s Edge).</p>') + "</section>";
     h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-fast"><h2 class="wr-h" id="wr-h-fast">Fastest full clears</h2>' +
       (r.fastest.length ? '<ul class="wr-rows">' + r.fastest.filter(f => f.kind === "raid").slice(0, 5).concat(r.fastest.filter(f => f.kind === "dungeon").slice(0, 5)).map(f => "<li><span>" + linkTo(f.kind, f.slug, f.name) + '</span><b class="wr-time">' + fmtDur(f.dur) + "</b></li>").join("") + "</ul>" : '<p class="wr-sub">No full clears this year.</p>') + "</section>";
-    h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-team"><h2 class="wr-h" id="wr-h-team">Your fireteam</h2>' +
-      (r.teammates.length ? '<p class="wr-sub">' + plural(r.teammateCount, "different player", "different players") + " in your raids and dungeons</p>" + '<ol class="wr-rows">' + r.teammates.map(m => '<li><a href="wrapped.html?p=' + esc(m.type + "-" + m.id) + (YEAR !== DEFAULT_YEAR ? "&y=" + YEAR : "") + '">' + esc(m.name) + '</a><span class="wr-dim">' + plural(m.clears, "clear", "clears") + " together</span></li>").join("") + "</ol>"
+    h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-team"><h2 class="wr-h" id="wr-h-team">Favourite fireteam</h2>' +
+      (r.teammates.length ? '<p class="wr-sub">' + plural(r.teammateCount, "different player", "different players") + " in your raids, dungeons" + (r.pvpSampled ? " and PvP matches" : "") + "</p>" + '<ol class="wr-rows">' + r.teammates.map(m => '<li><a href="wrapped.html?p=' + esc(m.type + "-" + m.id) + (YEAR !== DEFAULT_YEAR ? "&y=" + YEAR : "") + '">' + esc(m.name) + '</a><span class="wr-dim">' + [m.clears ? plural(m.clears, "clear", "clears") : "", m.matches ? plural(m.matches, "match", "matches") : ""].filter(Boolean).join(" · ") + " together</span></li>").join("") + "</ol>"
         : '<p class="wr-sub">Solo all year.</p>') + "</section>";
     h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-guns"><h2 class="wr-h" id="wr-h-guns">Raid &amp; dungeon weapons</h2>' +
       (r.weapons.length ? '<ol class="wr-rows wr-guns">' + r.weapons.map(w => "<li><span>" + (w.icon ? '<img src="' + BUNGIE + esc(w.icon) + '" alt="" width="32" height="32">' : "") + esc(w.name) + '</span><span class="wr-dim">' + n(w.kills) + " kills</span></li>").join("") + "</ol>" +
@@ -209,22 +215,72 @@
   }
 
   // ---------------- the share card ----------------
+  // The card in each of the site's themes (dark values from theme.css): accent, glow, a second
+  // nebula colour and the background. The carousel starts on the visitor's own theme.
+  const CARD_THEMES = [
+    ["solar", "Solar", "#ff8f3f", "rgba(255,143,63,0.4)", "#ffd27a"], ["void", "Void", "#b56bff", "rgba(181,107,255,0.4)", "#e3c2ff"],
+    ["arc", "Arc", "#3fd6ff", "rgba(63,214,255,0.4)", "#bff2ff"], ["stasis", "Stasis", "#7fb9ff", "rgba(127,185,255,0.4)", "#e4f1ff"],
+    ["strand", "Strand", "#3ddc84", "rgba(61,220,132,0.4)", "#b3ffd6"], ["prismatic", "Prismatic", "#ff6fd5", "rgba(255,111,213,0.4)", "#3fd6ff"],
+    ["cosmic", "Cosmic", "#7aa2ff", "rgba(139,92,246,0.5)", "#8b5cf6", "#05060f"], ["aurora", "Aurora", "#3ee6c1", "rgba(62,230,193,0.42)", "#ec4899", "#04100f"],
+    ["eclipse", "Eclipse", "#ffb347", "rgba(255,120,60,0.45)", "#dc2626", "#0c0505"]
+  ].map(([id, name, accent, glow, second, bg]) => ({ id, name, accent, glow, second, bg: bg || "#07080a" }));
+  let themeI = Math.max(0, CARD_THEMES.findIndex(x => x.id === document.documentElement.getAttribute("data-theme")));
   let shape = "story", cardData = null;
-  const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+  // The row: [7, 8, 0 … 8, 0, 1]; positions 2-10 are the real cards.
+  const COPIES = 2, NT = CARD_THEMES.length;
+  const LOOP = Array.from({ length: NT + 2 * COPIES }, (_, k) => (k - COPIES + NT) % NT);
+  let pos = COPIES + themeI;
+  const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  const leftOf = (track, card) => card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+  // Scroll the card at row position k to the middle.
+  function goToPos(k, behavior){
+    const track = $("wr-track"), card = track && track.children[Math.max(0, Math.min(track.children.length - 1, k))];
+    if (card) track.scrollTo({ left: leftOf(track, card), behavior: behavior || smooth() });
+  }
+  // A theme's real card (the dots, a resize, a new shape).
+  const goTo = (i, behavior) => goToPos(COPIES + (i + NT) % NT, behavior);
+  // Which card is in the middle: the label, the dots, and the card Save uses.
+  function settle(){
+    const track = $("wr-track");
+    if (!track) return;
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    let best = 0, dist = Infinity;
+    [...track.children].forEach((c, k) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < dist){ dist = d; best = k; } });
+    pos = best; themeI = LOOP[best];
+    [...track.children].forEach((c, k) => c.classList.toggle("is-current", k === best));
+    $("wr-theme-name").textContent = CARD_THEMES[themeI].name + " · " + (themeI + 1) + " of " + NT;
+    for (const d of document.querySelectorAll("[data-theme-i]")) d.setAttribute("aria-current", String(+d.dataset.themeI === themeI));
+  }
+  // Once the row stops on a copy, jump (instantly, it looks the same) to the real card.
+  function wrap(){
+    const track = $("wr-track");
+    if (!track) return;
+    settle();
+    if (pos < COPIES || pos >= COPIES + NT){ goToPos(COPIES + themeI, "instant"); settle(); }
+  }
+  // Every card at half size on screen (plenty for a ~280px card); Save draws the chosen one full size.
   async function drawCard(){
     if (!cardData) return;
-    const { r, name, t } = cardData, cv = $("wr-canvas");
-    if (!cv) return;
-    const S = shape === "story", Wd = 1080, Ht = S ? 1920 : 1080;
-    cv.width = Wd; cv.height = Ht;
+    const track = $("wr-track");
+    if (!track) return;
     try { await Promise.all(["700 100px Oswald", "600 100px Oswald", "500 40px Inter", "600 40px Inter", "500 30px 'JetBrains Mono'"].map(f => document.fonts.load(f))); } catch (e){}
+    track.classList.toggle("square", shape === "square");
+    [...track.children].forEach((cv, k) => paint(cv, LOOP[k], 0.5));
+    // Keep the same theme in the middle (the cards change size with the shape).
+    goTo(themeI, "auto");
+    settle();
+  }
+  function paint(cv, ti, k){
+    const { r, name, t } = cardData;
+    const S = shape === "story", Wd = 1080, Ht = S ? 1920 : 1080;
+    cv.width = Wd * k; cv.height = Ht * k;
     const g = cv.getContext("2d");
-    // Dark in every mode (a share card leaves the site); the theme's accent and glow, the favourite's art tint.
-    const accent = css("--accent") || "#7aa2ff", glow = css("--glow") || accent;
-    const art = favouriteArt(r), tint = (art && window.rallyFlagArtTint(art.art)) || accent;
-    g.fillStyle = "#07080a"; g.fillRect(0, 0, Wd, Ht);
+    g.scale(k, k);
+    // Dark in every mode (a share card leaves the site), in this card's theme.
+    const th = CARD_THEMES[ti], accent = th.accent, glow = th.glow, tint = th.second;
+    g.fillStyle = th.bg; g.fillRect(0, 0, Wd, Ht);
     const neb = (x, y, rad, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, rad); g.globalAlpha = a; gr.addColorStop(0, col); gr.addColorStop(1, "transparent"); g.fillStyle = gr; g.fillRect(0, 0, Wd, Ht); g.globalAlpha = 1; };
-    neb(Wd * 0.85, Ht * 0.12, Wd * 0.9, glow, 0.45); neb(Wd * 0.1, Ht * 0.8, Wd * 0.9, tint, 0.4);
+    neb(Wd * 0.85, Ht * 0.12, Wd * 0.9, glow, 0.55); neb(Wd * 0.1, Ht * 0.85, Wd * 0.9, tint, 0.3);
     // Stars, the same every time for the same player.
     let seed = 0; for (const c of String(r.player.id).slice(-9)) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
     const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -268,7 +324,7 @@
       if (fav) lines.push(["Most played", fav.name + " · " + plural(fav.clears, "clear", "clears")]);
       if (r.weapons && r.weapons[0]) lines.push(["Top weapon", r.weapons[0].name + " · " + n(r.weapons[0].kills) + " kills"]);
       if (r.busiest.month) lines.push(["Busiest month", r.busiest.month + " · " + n(r.busiest.monthHours) + " hours"]);
-      if (r.teammates && r.teammates[0]) lines.push(["Most raided with", r.teammates[0].name.replace(/#\d+$/, "")]);
+      if (r.teammates && r.teammates[0]) lines.push(["Favourite fireteam", r.teammates.slice(0, 2).map(m => m.name.replace(/#\d+$/, "")).join(" & ")]);
       const best = t && t.percent ? [["raidClears", "raid clears"], ["dungeonClears", "dungeon clears"], ["hours", "hours played"], ["trialsWins", "Trials wins"], ["pvpKd", "Crucible K/D"]].filter(([k]) => t.percent[k] >= 50).sort((a, b) => t.percent[b[0]] - t.percent[a[0]])[0] : null;
       // Rows fit above the footer: four, or three with the tally line.
       y += 40;
@@ -287,11 +343,11 @@
       }
     }
     text("rallyflag.gg/wrapped", M, Ht - (S ? 110 : 90), "600 {} Oswald, sans-serif", S ? 44 : 38, "#ffffff");
-    cv.setAttribute("aria-label", "Share card: " + name + ", " + r.year + ". " + r.title.title + ". " + shown.map(([l, v]) => l + " " + v).join(", ") + ".");
-    cv.classList.toggle("square", !S);
+    if (!cv.hasAttribute("data-copy")) cv.setAttribute("aria-label", "Share card, " + th.name + " theme: " + name + ", " + r.year + ". " + r.title.title + ". " + shown.map(([l, v]) => l + " " + v).join(", ") + ".");
+    return cv;
   }
-  const fileName = () => "rally-flag-wrapped-" + cardData.r.year + "-" + cardData.name.replace(/#.*$/, "").replace(/[^\w-]+/g, "") + (shape === "square" ? "-square" : "") + ".png";
-  const blob = () => new Promise(res => $("wr-canvas").toBlob(res, "image/png"));
+  const fileName = () => "rally-flag-wrapped-" + cardData.r.year + "-" + cardData.name.replace(/#.*$/, "").replace(/[^\w-]+/g, "") + "-" + CARD_THEMES[themeI].id + (shape === "square" ? "-square" : "") + ".png";
+  const blob = () => new Promise(res => paint(document.createElement("canvas"), themeI, 1).toBlob(res, "image/png"));
   async function save(){
     const b = await blob(); if (!b) return;
     const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fileName();
@@ -397,6 +453,10 @@
         for (const b of document.querySelectorAll("[data-shape]")) b.setAttribute("aria-checked", String(b === shapeBtn));
         drawCard(); return;
       }
+      const step = e.target.closest("[data-step]");
+      if (step) return void goToPos(pos + +step.dataset.step);
+      const dot = e.target.closest("[data-theme-i]");
+      if (dot) return void goTo(+dot.dataset.themeI);
       if (e.target.closest("#wr-save")) return void save();
       if (e.target.closest("#wr-send")) return void send();
       if (e.target.closest("#wr-copy")) return void copyLink();
@@ -418,6 +478,19 @@
       const other = [...document.querySelectorAll("[data-shape]")].find(x => x !== b);
       other.focus(); other.click();
     });
+    // The card in the middle follows the row's scroll (swipe, trackpad, arrow keys, the buttons).
+    let raf = 0;
+    let still = 0;
+    document.addEventListener("scroll", e => {
+      if (e.target.id !== "wr-track") return;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; settle(); });
+      // Wrap once the scroll has come to rest (scrollend where supported, else a quiet moment).
+      clearTimeout(still); if (!("onscrollend" in window)) still = setTimeout(wrap, 150);
+    }, true);
+    document.addEventListener("scrollend", e => { if (e.target.id === "wr-track") wrap(); }, true);
+    // Clicking a card at the edge brings it to the middle.
+    document.addEventListener("click", e => { const c = e.target.closest(".wr-card"); if (c && !c.classList.contains("is-current")) goToPos([...c.parentNode.children].indexOf(c)); });
+    window.addEventListener("resize", () => { if ($("wr-track")) goTo(themeI, "auto"); });
     window.addEventListener("popstate", () => { const p = new URLSearchParams(location.search).get("p"); if (p) show(p, false); else $("wr-out").innerHTML = ""; });
     const p = new URLSearchParams(location.search).get("p");
     if (p) show(p, false);
