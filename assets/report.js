@@ -47,12 +47,12 @@
 
   // ---------------- finding a player ----------------
   // The membership that holds the account (cross save's primary, else the first).
-  const pick = list => list.find(m => m.crossSaveOverride && m.crossSaveOverride === m.membershipType) || list.find(m => !m.crossSaveOverride) || list[0];
+  const pick = list => window.rallyFlagPickMembershipNow(list), pickLive = list => window.rallyFlagPickMembership(list, api);
   async function findExact(text){
     const m = /^(.+)#(\d{1,4})$/.exec(text.trim());
     if (!m) return null;
     const list = await api("/Destiny2/SearchDestinyPlayerByBungieName/-1/", { displayName: m[1].trim(), displayNameCode: +m[2] });
-    return list && list.length ? pick(list) : null;
+    return list && list.length ? pickLive(list) : null;
   }
   let suggestJob = 0;
   async function suggest(text){
@@ -65,7 +65,7 @@
     catch (e){ found = []; }
     if (job !== suggestJob) return;
     box.innerHTML = found.map(x => { const m = pick(x.destinyMemberships), name = x.bungieGlobalDisplayName + "#" + String(x.bungieGlobalDisplayNameCode).padStart(4, "0");
-      return '<li><button type="button" class="rr-chip" data-p="' + m.membershipType + "-" + m.membershipId + '" data-name="' + esc(name) + '">' + esc(name) + "</button></li>"; }).join("");
+      return '<li><button type="button" class="rr-chip" data-p="' + m.membershipType + "-" + m.membershipId + '"' + window.rallyFlagMembershipChoice(x.destinyMemberships) + ' data-name="' + esc(name) + '">' + esc(name) + "</button></li>"; }).join("");
     box.hidden = !found.length;
   }
 
@@ -355,10 +355,10 @@
       const end = t + n("activityDurationSeconds") * 1000, f = firsts[slug] || (firsts[slug] = {}), h = d.referenceId;
       if (!f.any || end < f.any) f.any = end;
       if (!f[h] || end < f[h]) f[h] = end;
-      // Low-man ceiling: dungeons are three-player activities, so solo and duo;
-      // raids trio, except Salvation's Edge, which can't be fully cleared with
-      // fewer than four (d2lowman.report counts its quads as low-man).
-      const most = m[1] === "dungeon" ? 2 : LOWMAN_MOST[slug] || 3;
+      // Low-man ceiling, as d2lowman.report (owner, 2026-12-04: "I don't consider
+      // a duo dungeon to be a lowman"): a dungeon only solo; raids trio, except
+      // Salvation's Edge, which can't be fully cleared with fewer than four.
+      const most = m[1] === "dungeon" ? 1 : LOWMAN_MOST[slug] || 3;
       // The history's playerCount counts the report's entries, one per
       // character: a player who switches characters mid-run counts twice
       // (a trio can read 5), so allow two switches here; runOf() counts
@@ -404,7 +404,7 @@
       }
     });
     if (job !== loading) return;
-    progress("Badges from " + seen.size.toLocaleString() + " clears. Low-man (solo, duo, trio; quad in Salvation's Edge) and flawless count only runs started from the beginning.");
+    progress("Badges from " + seen.size.toLocaleString() + " clears. Low-man (dungeons solo; raids solo, duo, trio, and quad in Salvation's Edge) and flawless count only runs started from the beginning.");
     sherpaPanel(type, id, clears, job);
   }
 
@@ -590,7 +590,7 @@
       const b = e.target.closest(".rr-chip[data-p]");
       if (!b) return;
       $("rr-q").value = b.dataset.name;
-      show(b.dataset.p, true);
+      window.rallyFlagPickChip(b, api).then(p => show(p, true), () => show(b.dataset.p, true));
     });
     window.addEventListener("popstate", () => { const p = new URLSearchParams(location.search).get("p"); if (p) show(p, false); else $("rr-out").innerHTML = ""; });
     const p = new URLSearchParams(location.search).get("p");
