@@ -76,18 +76,27 @@
       ]
     }
   ];
-  // Which of a Bungie name's memberships holds the Destiny account (HANDOFF item 152).
-  // Cross save's primary when there is one; overridden memberships never. A name can
-  // also have several memberships without cross save, some with no Destiny account at
-  // all (kiatoki#8655: an empty Xbox one listed before the Steam one that plays), so
-  // then ask Bungie about each and take the one most recently played.
+  // Which of a Bungie name's memberships holds the Destiny account (HANDOFF items 152, 154).
+  // Cross save's primary when there is one; overridden memberships never; otherwise the
+  // one played most recently. Bungie's LinkedProfiles answers all of that in one call and
+  // also lists memberships the name search leaves out (Twisdid#9275: the search and
+  // GetMembershipsById show only an old PS4 account; LinkedProfiles also has the Steam
+  // one played yesterday). kiatoki#8655: an empty Xbox membership listed first. If that
+  // call fails, each candidate's own profile decides.
   // `api(path)` is the page's own: it returns the Response or throws.
   const msCandidates = list => { const l = (list || []).filter(m => !m.crossSaveOverride || m.crossSaveOverride === m.membershipType); return l.length ? l : (list || []); };
   const msCross = list => list.find(m => m.crossSaveOverride && m.crossSaveOverride === m.membershipType);
   window.rallyFlagPickMembershipNow = list => { const c = msCandidates(list); return msCross(c) || c[0] || null; };
   window.rallyFlagPickMembership = async (list, api) => {
-    const c = msCandidates(list), cross = msCross(c);
-    if (cross || c.length < 2) return cross || c[0] || null;
+    const c = msCandidates(list), cross = msCross(c), first = cross || c[0];
+    if (!first) return null;
+    try {
+      const r = await api("/Destiny2/" + first.membershipType + "/Profile/" + first.membershipId + "/LinkedProfiles/?getAllMemberships=true");
+      const ps = ((r && r.profiles) || []).filter(p => !p.isOverridden && p.membershipId);
+      const best = ps.find(p => p.isCrossSavePrimary) || ps.sort((a, b) => (Date.parse(b.dateLastPlayed) || 0) - (Date.parse(a.dateLastPlayed) || 0))[0];
+      if (best) return Object.assign({}, first, { membershipType: best.membershipType, membershipId: best.membershipId, crossSaveOverride: best.isCrossSavePrimary ? best.membershipType : 0 });
+    } catch (e){}
+    if (cross || c.length < 2) return first;
     const last = await Promise.all(c.map(m => api("/Destiny2/" + m.membershipType + "/Profile/" + m.membershipId + "/?components=100")
       .then(r => Date.parse(((r && r.profile && r.profile.data) || {}).dateLastPlayed) || 0, () => -1)));
     return c[last.indexOf(Math.max(...last))];
@@ -95,9 +104,36 @@
   // Suggestion buttons: ' data-ms="1-id,3-id"' when there's a choice to make on click.
   window.rallyFlagMembershipChoice = list => { const c = msCandidates(list); return !msCross(c) && c.length > 1 ? ' data-ms="' + c.map(m => m.membershipType + "-" + m.membershipId).join(",") + '"' : ""; };
   window.rallyFlagPickChip = async (b, api) => {
-    if (!b.dataset.ms) return b.dataset.p;
-    const m = await window.rallyFlagPickMembership(b.dataset.ms.split(",").map(x => { const [t, id] = x.split("-"); return { membershipType: +t, membershipId: id, crossSaveOverride: 0 }; }), api);
+    const m = await window.rallyFlagPickMembership((b.dataset.ms || b.dataset.p).split(",").map(x => { const [t, id] = x.split("-"); return { membershipType: +t, membershipId: id, crossSaveOverride: 0 }; }), api);
     return m.membershipType + "-" + m.membershipId;
+  };
+  // Under a looked-up player's name: every account on their Bungie name, with its
+  // platform, when there is more than one to choose from (HANDOFF item 155). From
+  // LinkedProfiles (overridden cross-save accounts left out), newest first; each links
+  // to the same page for that account. `p` is "type-id"; one request per account,
+  // however often the page redraws its header.
+  const ACCOUNT_KINDS = { 1: ["Xbox", "xboxLiveLogo"], 2: ["PlayStation", "psnLogo"], 3: ["Steam", "steamLogo"], 5: ["Stadia", "stadiaLogo"], 6: ["Epic Games", ""], 10: ["Demon", ""] };
+  const accountJobs = new Map();
+  window.rallyFlagAccounts = (h, p, api) => {
+    if (!h || !/^\d+-\d+$/.test(p || "")) return;
+    const [type, id] = p.split("-");
+    if (!accountJobs.has(p)) accountJobs.set(p, api("/Destiny2/" + type + "/Profile/" + id + "/LinkedProfiles/?getAllMemberships=true")
+      .then(r => ((r && r.profiles) || []).filter(x => !x.isOverridden && x.membershipId), () => []));
+    accountJobs.get(p).then(ps => {
+      const next = h.nextElementSibling;
+      if (ps.length < 2 || !h.isConnected || (next && next.classList.contains("rf-accounts"))) return;
+      const when = d => { const t = new Date(d); if (isNaN(t)) return ""; const days = (Date.now() - t) / 864e5;
+        return days < 1 ? "played today" : days < 2 ? "played yesterday" : "played " + t.toLocaleDateString("en-US", t.getFullYear() === new Date().getFullYear() ? { month: "short", day: "numeric" } : { month: "short", year: "numeric" }); };
+      const href = k => { const u = new URL(location.href); u.searchParams.set("p", k); return u.pathname.split("/").pop() + u.search; };
+      const nav = document.createElement("nav");
+      nav.className = "rf-accounts"; nav.setAttribute("aria-label", "Accounts on this Bungie name");
+      nav.innerHTML = '<span class="rf-accounts-label">Accounts on this name</span>' + ps.slice().sort((a, b) => (Date.parse(b.dateLastPlayed) || 0) - (Date.parse(a.dateLastPlayed) || 0)).map(x => {
+        const k = x.membershipType + "-" + x.membershipId, [label, icon] = ACCOUNT_KINDS[x.membershipType] || ["Account", ""];
+        return '<a href="' + href(k) + '"' + (k === p ? ' aria-current="page"' : "") + ">" + (icon ? '<img src="https://www.bungie.net/img/theme/bungienet/icons/' + icon + '.png" alt="" width="16" height="16">' : "") +
+          label + (x.dateLastPlayed ? '<span class="rf-accounts-when">' + when(x.dateLastPlayed) + "</span>" : "") + "</a>";
+      }).join("");
+      h.insertAdjacentElement("afterend", nav);
+    });
   };
   // The Locker is live everywhere (launched 2026-10-28). Pages that link
   // into it (God Rolls) ask this; returning false again would hide it.
