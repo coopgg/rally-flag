@@ -60,14 +60,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.bungie.net">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theme.css">
 <style>
   section{ max-width:760px; margin:44px auto 0; padding:0 24px 90px; }
+  /* A person to ask (HANDOFF item 162), under the guide. */
+  #content{ padding-bottom:0; }
+  .guide-help{ max-width:760px; margin:48px auto 0; padding:0 24px 90px; font-size:15px; color:var(--text-dim); }
+  .guide-help a{ color:var(--accent-text); text-decoration:underline; text-underline-offset:2px; }
   .block{ padding:26px 28px; margin-bottom:16px; }
   /* Phones: less side padding so 16px guide text keeps a usable line length. */
   @media (max-width:560px){
-    section{ padding-left:16px; padding-right:16px; }
+    section, .guide-help{ padding-left:16px; padding-right:16px; }
     .block{ padding:22px 18px; }
   }
   .block-label{
@@ -222,6 +226,8 @@
 
 <section id="content"></section>
 
+<p class="guide-help">Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs" target="_blank" rel="noopener">Ask us in the Rally Flag Discord<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+
 </main>
 
 <footer>
@@ -304,7 +310,7 @@
   const setLinksHtml = raid.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   function buildEncountersHtml(encounters){
@@ -344,7 +350,7 @@
                   '<div class="puzzle-helper-link-title">' + e.puzzleHelper.title + '</div>' +
                   '<div class="puzzle-helper-link-sub">' + e.puzzleHelper.blurb + '</div>' +
                 '</div>' +
-                '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+                '<div class="puzzle-helper-link-arrow">Open tool</div>' +
               '</a>'
             : '';
           return '<div class="block panel-card encounter-card" id="' + encounterAnchorId(e, i) + '">' +
@@ -381,13 +387,13 @@
           '<div class="puzzle-helper-link-title">' + raid.puzzleHelper.title + '</div>' +
           '<div class="puzzle-helper-link-sub">' + raid.puzzleHelper.blurb + '</div>' +
         '</div>' +
-        '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+        '<div class="puzzle-helper-link-arrow">Open tool</div>' +
       '</a>'
     : '';
 
   const raidMasterNoteHtml = (raid.difficulties && raid.difficulties.includes("Master"))
     ? '<div class="raid-master-note"><span class="raid-master-note-label">Master Difficulty</span>' +
-        "Master raises enemies well above the raid's Normal Power level — expect a Power deficit unless you're specifically geared for it — and every hit lands harder across the board. Several encounters also add Champions (Barrier, Overload, or Unstoppable) that don't appear on Normal; check the callout under an affected encounter below for which ones and where." +
+        "Master raises enemies well above the raid's Normal Power level (expect a Power deficit unless you're specifically geared for it), and every hit lands harder across the board. Several encounters also add Champions (Barrier, Overload, or Unstoppable) that don't appear on Normal; check the callout under an affected encounter below for which ones and where." +
       '</div>'
     : '';
 

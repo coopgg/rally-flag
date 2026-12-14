@@ -138,16 +138,15 @@
     };
     // With a Master version: two rows, N (normal, any clear) and M (Master only).
     const clearsHtml = item => masterOf.has(item.name.toLowerCase()) ? charsHtml(cleared(item), "N") + charsHtml(cleared(item, true), "M") : charsHtml(cleared(item));
-    const group = (label, kind, slugs, list, always) => {
+    const group = (label, kind, slugs, list) => {
       const by = new Map(list.map(x => [x.slug, x]));
       const cards = slugs.map(s => by.get(s)).filter(Boolean).map(item => {
         return '<div class="featured-card panel-card">' + window.rallyFlagArtThumb(item) +
-          '<div class="featured-kind">' + kind + (item.slug === always ? '<span class="featured-always-badge">Always Featured</span>' : "") + "</div>" +
           '<div class="featured-name">' + esc(item.name) + "</div>" +
           clearsHtml(item) +
           // No Master version: an empty row where it would be, so every card's guide link lines up.
           (masterOf.has(item.name.toLowerCase()) ? "" : '<div class="yw-chars yw-ph" aria-hidden="true"></div>') +
-          '<a class="featured-link" href="' + window.rallyFlagGuideHref(kind === "Raid" ? "raid" : "dungeon", item.slug) + '">View the guide →<span class="sr-only"> for ' + esc(item.name) + "</span></a></div>";
+          '<a class="featured-link" href="' + window.rallyFlagGuideHref(kind === "Raid" ? "raid" : "dungeon", item.slug) + '">View the guide<span class="sr-only"> for ' + esc(item.name) + "</span></a></div>";
       }).join("");
       return '<div class="tw-subsection-label">' + label + "</div>" + (cards ? '<div class="featured-grid">' + cards + "</div>" : '<p class="muted">Nothing featured.</p>');
     };
@@ -161,7 +160,7 @@
     };
     const missing = OWNERS.some(o => DATA.history[o.id] == null);
     return '<section class="pg-section" aria-labelledby="yw-h-featured"><h2 class="dlg-label" id="yw-h-featured">Featured this week</h2>' +
-      group("Raids", "Raid", wk.raids, idx.raids, R.ALWAYS_FEATURED_RAID_SLUG) + group("Dungeons", "Dungeon", wk.dungeons, idx.dungeons, R.ALWAYS_FEATURED_DUNGEON_SLUG) +
+      group("Raids", "Raid", wk.raids, idx.raids) + group("Dungeons", "Dungeon", wk.dungeons, idx.dungeons) +
       '<p class="yw-note">✓ Cleared since the weekly reset, ✕ not yet, for your Titan (T), Hunter (H) and Warlock (W). N counts any clear, M only clears on Master. From each character\'s activity history.' + (missing ? " Bungie didn't share some characters' history (a privacy setting can hide it), shown grey with a ?." : "") + "</p></section>" +
       '<section class="pg-section" aria-labelledby="yw-h-rest"><h2 class="dlg-label" id="yw-h-rest">The rest</h2>' +
       rest("Raids", "raid", wk.raids, idx.raids) + rest("Dungeons", "dungeon", wk.dungeons, idx.dungeons) + "</section>";
@@ -255,7 +254,7 @@
     const sealsHtml = '<section class="pg-section" aria-labelledby="yw-h-seals"><h2 class="dlg-label" id="yw-h-seals">Seals</h2>' +
       (open.length ? '<div class="pg-seals" id="yw-seal-list">' + shownSeals.map(s => { const g = guideFor(s.n); return '<div class="pg-seal">' + (s.i ? '<img src="' + esc(img(s.i)) + '" alt="" width="40" height="40" loading="lazy">' : "") +
         '<div><b>' + esc(s.n) + "</b>" + (s.title && s.title !== s.n ? '<small>Title: ' + esc(s.title) + "</small>" : "") + '<span class="pg-sub">' + s.p + " of " + s.c + " triumphs · " + pct(s.p, s.c) + "%</span>" + barHtml(s.p, s.c) +
-        (g ? '<a class="featured-link" href="' + g + '">Our guide →<span class="sr-only"> for ' + esc(s.n) + "</span></a>" : "") + "</div></div>"; }).join("") + "</div>" +
+        (g ? '<a class="featured-link" href="' + g + '">Our guide<span class="sr-only"> for ' + esc(s.n) + "</span></a>" : "") + "</div></div>"; }).join("") + "</div>" +
         (open.length > SHOWN ? '<button type="button" class="act-btn" id="yw-seals-more" aria-expanded="' + sealsAll + '" aria-controls="yw-seal-list">' + (sealsAll ? "Show fewer" : "Show all " + open.length + " seals in progress") + "</button>" : "")
         : '<p class="muted">No seals in progress.</p>') +
       (done.length ? '<p class="pg-sub pg-done-seals">Done: ' + done.map(s => esc(s.title || s.n)).join(", ") + "</p>" : "") + "</section>";

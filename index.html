@@ -59,11 +59,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.bungie.net">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theme.css">
 <style>
-  .hero{ margin-top:56px; }
-  h1.title{ font-size:clamp(40px, 7vw, 66px); }
+  .hero{ margin-top:56px; max-width:940px; }
+  .hero .subtitle{ max-width:640px; }
+  h1.title{ font-size:clamp(34px, 5.6vw, 56px); }
 
   section{ max-width:820px; margin:0 auto; padding:0 24px 90px; }
 
@@ -117,6 +118,7 @@
     .feature-art::after{ background:linear-gradient(0deg, var(--bg) 0%, transparent 55%); }
     .feature-body{ position:relative; padding:0 20px 22px; margin-top:-30px; }
     .feature-tiles{ grid-template-columns:1fr 1fr; gap:10px; }
+    .feature-tile:first-child:nth-last-child(odd){ grid-column:1 / -1; } /* odd count: the raid tile takes the full row, no gap */
     .feature-tile-name{ font-size:16px; }
   }
 
@@ -131,7 +133,10 @@
   .wrapped-banner-title{ display:block; font-family:'Oswald', sans-serif; font-weight:700; text-transform:uppercase; font-size:clamp(24px, 3.4vw, 30px); line-height:1.1; color:var(--text); }
   [data-mode="dark"] .wrapped-banner-title{ text-shadow:0 0 24px var(--glow); }
   .wrapped-banner-desc{ display:block; margin-top:4px; font-size:14.5px; color:var(--text-dim); text-wrap:pretty; }
-  .wrapped-banner .feature-cta{ margin-top:0; flex:none; }
+  /* Secondary: the featured guide's button is the page's one main action
+     (HANDOFF item 161). */
+  .wrapped-banner .feature-cta, .wrapped-banner .feature-cta:hover, .wrapped-banner .feature-cta:active{ margin-top:0; flex:none; background:transparent; color:var(--accent-text); border:1px solid var(--edge); box-shadow:none; }
+  .wrapped-banner:hover .feature-cta, .wrapped-banner:focus-visible .feature-cta{ border-color:var(--accent); }
   @media (max-width:640px){
     .wrapped-banner-wrap{ padding:0 16px; }
     .wrapped-banner{ flex-direction:column; align-items:flex-start; padding:18px 20px; }
@@ -139,15 +144,13 @@
 
   .info-block{ margin-top:52px; }
   .info-block:first-child{ margin-top:56px; }
-  .info-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em;
-    color:var(--accent-text); text-transform:uppercase; margin-bottom:14px;
-    padding-bottom:10px; border-bottom:1px solid var(--panel-border);
-  }
+  /* Section headings, not eyebrows (HANDOFF item 163): no mono caps or rule. */
+  .info-label{ font-family:'Oswald', sans-serif; font-weight:600; font-size:22px; line-height:1.2; color:var(--text); margin:0 0 12px; }
   .info-body{ font-size:14.5px; color:var(--text-dim); line-height:1.7; }
   .info-body p{ margin:0 0 14px; }
   .info-body p:last-child{ margin-bottom:0; }
   .info-body strong{ color:var(--text); }
+  .info-body a, .faq-a a{ color:var(--accent-text); text-decoration:underline; text-underline-offset:2px; }
 
   .twitch-player-wrap{
     position:relative; width:100%; aspect-ratio:16/9; border-radius:8px; overflow:hidden;
@@ -175,10 +178,7 @@
 
   /* ---------- Explore grid: one card per tool, grouped like the nav menu ---------- */
   .explore-group + .explore-group{ margin-top:22px; }
-  .explore-group-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em;
-    color:var(--text-dim); text-transform:uppercase; margin-bottom:10px;
-  }
+  .explore-group-label{ font-size:15px; font-weight:600; color:var(--text-dim); margin:0 0 10px; }
   /* Every card as tall as the tallest; the description always reserves
      3 lines so the three groups (Live / Loadouts / Reference) match too. */
   .explore-grid{ display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:1fr; gap:12px; }
@@ -193,7 +193,6 @@
     font-family:'Oswald', sans-serif; font-weight:600; font-size:16px; color:var(--text);
     text-transform:uppercase; letter-spacing:0.02em;
   }
-  .explore-name::after{ content:" \2192"; color:var(--accent-text); }
   .explore-desc{ font-size:13px; color:var(--text-dim); line-height:1.45; min-height:4.35em; }
   .nowrap{ white-space:nowrap; }
   @media (max-width:640px){
@@ -212,14 +211,14 @@
 <main id="main-content" tabindex="-1">
 
 <div class="hero">
-  <h1 class="title">Rally Flag</h1>
-  <p class="subtitle">A companion site for Destiny 2: raid and dungeon guides, weapon god rolls, ready-to-run builds, the full armor set bonus database, and live trackers for Distortions, vendors, and what's active now.</p>
+  <h1 class="title">Destiny 2 raid and dungeon guides, plus what's live this week</h1>
+  <p class="subtitle">Encounter-by-encounter guides, the rolls and builds we actually run, and live trackers for vendors and rotations.</p>
 </div>
 
 <div class="wrapped-banner-wrap" id="wrapped-banner" hidden>
   <a class="wrapped-banner" href="wrapped.html">
     <span class="wrapped-banner-text"><span class="wrapped-banner-title">Your <span id="wrapped-banner-year"></span> Wrapped</span><span class="wrapped-banner-desc">Your year in Destiny 2: raids, dungeons, low-man runs, PvP and a card to share.</span></span>
-    <span class="feature-cta">See your year&nbsp;<span aria-hidden="true">&rarr;</span></span>
+    <span class="feature-cta">See your year</span>
   </a>
 </div>
 
@@ -228,9 +227,9 @@
 <section>
 
   <div class="info-block">
-    <div class="info-label">Explore</div>
+    <h2 class="info-label">Explore</h2>
     <div class="explore-group">
-      <div class="explore-group-label">Live</div>
+      <h3 class="explore-group-label">Live</h3>
       <div class="explore-grid">
         <a class="explore-card panel-card" href="this-week.html"><span class="explore-name">This Week</span><span class="explore-desc">Featured raid and dungeon, plus the reset timer</span></a>
         <a class="explore-card panel-card" href="tracker.html"><span class="explore-name">Tracker</span><span class="explore-desc">Daily rotations like World Lost Sectors</span></a>
@@ -239,7 +238,7 @@
       </div>
     </div>
     <div class="explore-group">
-      <div class="explore-group-label">Loadouts</div>
+      <h3 class="explore-group-label">Loadouts</h3>
       <div class="explore-grid">
         <a class="explore-card panel-card" href="builds.html"><span class="explore-name">Builds</span><span class="explore-desc">Full loadouts built around one synergy</span></a>
         <a class="explore-card panel-card" href="god-rolls.html"><span class="explore-name">God Rolls</span><span class="explore-desc">The weapon rolls we actually run, and why</span></a>
@@ -248,7 +247,7 @@
       </div>
     </div>
     <div class="explore-group">
-      <div class="explore-group-label">Reference</div>
+      <h3 class="explore-group-label">Reference</h3>
       <div class="explore-grid">
         <a class="explore-card panel-card" href="guides.html"><span class="explore-name">Guides</span><span class="explore-desc">Raid and dungeon walkthroughs</span></a>
         <a class="explore-card panel-card" href="public-events.html"><span class="explore-name">Public Events</span><span class="explore-desc">How to flip each event to Heroic</span></a>
@@ -259,35 +258,29 @@
   </div>
 
   <div class="info-block">
-    <div class="info-label">Overview</div>
+    <h2 class="info-label">Who makes this</h2>
     <div class="info-body">
-      <p>Rally Flag pulls together everything we keep looking up while playing and streaming Destiny 2, so it lives in one place instead of a dozen scattered tabs.</p>
+      <p>Rally Flag is made by <a href="https://www.twitch.tv/coopgg_" target="_blank" rel="noopener">CoopGG<span class="sr-only"> on Twitch (opens in a new tab)</span></a> and a few friends who raid every week and stream it. We built it so raid night needs one tab instead of a dozen.<span id="site-proof"></span></p>
+      <p>Everything here comes from our own runs: the rolls we chase, the builds we use, the puzzle solutions we've checked ourselves. When we're not sure about a mechanic, we test it or leave it out.</p>
+      <p>No gatekeeping. Whether it's your first raid or your five-hundredth, we'd rather teach you something than watch you struggle.</p>
+      <p>Found a mistake, or stuck on an encounter? <a href="https://discord.gg/9rp2QAfNZs" target="_blank" rel="noopener">Ask us in the Discord<span class="sr-only"> (opens in a new tab)</span></a>.</p>
     </div>
   </div>
 
   <div class="info-block">
-    <div class="info-label">About Us</div>
+    <h2 class="info-label">Not done with Destiny</h2>
     <div class="info-body">
-      <p>We're the people behind Rally Flag — not a company, just a few of us who got tired of digging through a dozen sites every raid night, so we built the tool we actually wanted.</p>
-      <p>Everything here comes from our own playtime and our own runs: the rolls we chase, the builds we actually use, the puzzle solutions we've verified ourselves. When we're not sure about a mechanic, we don't guess. We test it, or we leave it out until we can.</p>
-      <p>Raid smarter, not harder is more than a tagline to us. No gatekeeping, no "read the guide or get left behind" — whether it's your first raid ever or your five-hundredth, we'd rather teach you something than watch you struggle.</p>
-    </div>
-  </div>
-
-  <div class="info-block">
-    <div class="info-label">Not Done With Destiny</div>
-    <div class="info-body">
-      <p>On September 21, 2026, Bungie told the community something a lot of people had stopped expecting to hear: they're not done with Destiny. New leadership announced they're committing to unvaulting the campaigns, destinations, and raids that got pulled after Beyond Light — content they called "what's rightfully yours" — alongside new stories still to come. It won't be fast; restoring that content means real engine work, not a switch to flip.</p>
-      <p>None of this happens without the people who kept showing up anyway. Every raid night, every god roll chased, every guide someone bothered to write for a friend — that's what told Bungie this game was still worth building for. We started Rally Flag for the same reason, and we've got no plans to stop either. Help us keep up with whatever's coming back and whatever's new:</p>
+      <p>On September 21, 2026, Bungie told the community something a lot of people had stopped expecting to hear: they're not done with Destiny. New leadership announced they're committing to unvaulting the campaigns, destinations, and raids that got pulled after Beyond Light (content they called "what's rightfully yours") alongside new stories still to come. It won't be fast; restoring that content means real engine work, not a switch to flip.</p>
+      <p>None of this happens without the people who kept showing up anyway. Every raid night, every god roll chased, every guide someone bothered to write for a friend. That's what told Bungie this game was still worth building for. We started Rally Flag for the same reason, and we've got no plans to stop either. Help us keep up with whatever's coming back and whatever's new:</p>
     </div>
     <div class="twitch-links">
-      <a class="discord-link" href="https://discord.gg/9rp2QAfNZs" target="_blank" rel="noopener">Join the Discord →</a>
-      <a class="kofi-link" href="https://ko-fi.com/coopgg" target="_blank" rel="noopener">Support us on Ko-fi →</a>
+      <a class="discord-link" href="https://discord.gg/9rp2QAfNZs" target="_blank" rel="noopener">Join the Discord</a>
+      <a class="kofi-link" href="https://ko-fi.com/coopgg" target="_blank" rel="noopener">Support us on Ko-fi</a>
     </div>
   </div>
 
   <div class="info-block">
-    <div class="info-label">Watch Live</div>
+    <h2 class="info-label">Watch live</h2>
     <div class="info-body">
       <p>We stream while we build and play this stuff. Pull up the player below to watch live, or catch a past broadcast on Twitch.</p>
     </div>
@@ -300,15 +293,15 @@
       </iframe>
     </div>
     <div class="twitch-links">
-      <a class="twitch-link" href="https://www.twitch.tv/coopgg_" target="_blank" rel="noopener">Watch on Twitch →</a>
-      <a class="twitch-link" href="https://www.twitch.tv/coopgg_/videos?filter=archives&sort=time" target="_blank" rel="noopener">Past Broadcasts →</a>
-      <a class="discord-link" href="https://discord.gg/9rp2QAfNZs" target="_blank" rel="noopener">Join the Discord →</a>
-      <a class="kofi-link" href="https://ko-fi.com/coopgg" target="_blank" rel="noopener">Support us on Ko-fi →</a>
+      <a class="twitch-link" href="https://www.twitch.tv/coopgg_" target="_blank" rel="noopener">Watch on Twitch</a>
+      <a class="twitch-link" href="https://www.twitch.tv/coopgg_/videos?filter=archives&sort=time" target="_blank" rel="noopener">Past Broadcasts</a>
+      <a class="discord-link" href="https://discord.gg/9rp2QAfNZs" target="_blank" rel="noopener">Join the Discord</a>
+      <a class="kofi-link" href="https://ko-fi.com/coopgg" target="_blank" rel="noopener">Support us on Ko-fi</a>
     </div>
   </div>
 
   <div class="info-block">
-    <div class="info-label">Site FAQ</div>
+    <h2 class="info-label">Site FAQ</h2>
     <div class="faq-grid">
       <div class="faq-card panel-card">
         <div class="faq-q">Is this official?</div>
@@ -324,7 +317,7 @@
       </div>
       <div class="faq-card panel-card">
         <div class="faq-q">Something looks wrong? What do I do?</div>
-        <div class="faq-a">Let us know. We'd rather fix a mistake than leave it up, and we don't publish anything we haven't been able to verify.</div>
+        <div class="faq-a">Tell us in the <a href="https://discord.gg/9rp2QAfNZs" target="_blank" rel="noopener">Discord<span class="sr-only"> (opens in a new tab)</span></a>. We'd rather fix a mistake than leave it up, and we don't publish anything we haven't been able to verify.</div>
       </div>
       <div class="faq-card panel-card">
         <div class="faq-q">Is it free?</div>
@@ -362,13 +355,19 @@
 })();
 (function(){
   const F = window.FeaturedRotationData, RAIDS = window.ActivityIndex.raids, DUNGEONS = window.ActivityIndex.dungeons;
+  // Real counts as proof of depth (HANDOFF item 162), from the same index.
+  { const all = RAIDS.concat(DUNGEONS), enc = all.reduce((n, a) => n + (a.encounterCount || 0), 0);
+    document.getElementById("site-proof").textContent = " So far that's " + all.length + " raid and dungeon guides covering " + enc + " encounters."; }
   const featured = F.featuredForWeek(F.currentWeekIndex());
-  // Lead with a rotating raid; the always-featured one goes in the tiles.
-  const raid = RAIDS.find(r => r.slug === featured.raids[1]) || RAIDS.find(r => r.slug === featured.raids[0]);
+  // Only the rotating picks: The Desert Perpetual and Equilibrium are
+  // featured every week, so players know (owner, HANDOFF item 159).
+  const rotating = (slugs, always) => slugs.filter(s => s !== always);
+  const raids = rotating(featured.raids, F.ALWAYS_FEATURED_RAID_SLUG), dungeons = rotating(featured.dungeons, F.ALWAYS_FEATURED_DUNGEON_SLUG);
+  const raid = RAIDS.find(r => r.slug === raids[0]);
   if (!raid) return;
   const tiles = [
-    ...featured.raids.filter(s => s !== raid.slug).map(s => ["Featured raid", RAIDS.find(r => r.slug === s), "raid"]),
-    ...featured.dungeons.slice(0, 2).map(s => ["Featured dungeon", DUNGEONS.find(d => d.slug === s), "dungeon"])
+    ...raids.slice(1).map(s => ["Featured raid", RAIDS.find(r => r.slug === s), "raid"]),
+    ...dungeons.map(s => ["Featured dungeon", DUNGEONS.find(d => d.slug === s), "dungeon"])
   ].filter(t => t[1]);
   const ms = F.msUntilNextReset(), days = Math.floor(ms / 864e5), hours = Math.floor(ms / 36e5) % 24;
   const art = window.rallyFlagArtUrl, S = window.RallyFlagSurges;
@@ -379,7 +378,7 @@
       '<div class="feature-name">' + raid.name + '</div>' +
       '<div class="feature-meta">' + raid.encounterCount + ' encounters · rotates in ' + days + 'd ' + hours + 'h</div>' +
       (S.hasMaster(raid.slug) ? '<div class="feature-surges"><span class="feature-surges-label">Master surges</span><span class="surge-row" data-surges="' + raid.slug + '" aria-busy="true"><span class="surge-note">Loading…</span></span></div>' : '') +
-      '<span class="feature-cta">Open the guide&nbsp;<span aria-hidden="true">\u2192</span></span></div></a>' +
+      '<span class="feature-cta">Open the guide</span></div></a>' +
     '<div class="feature-tiles">' + tiles.map(([kind, a, guideKind]) =>
       '<a class="feature-tile" href="' + window.rallyFlagGuideHref(guideKind, a.slug) + '">' + (a.art ? '<img src="' + art(a.art) + '" alt="" loading="lazy">' : '') +
       '<span><span class="feature-tile-kind">' + kind + '</span><span class="feature-tile-name">' + a.name + '</span>' +
