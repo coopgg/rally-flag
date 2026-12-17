@@ -122,6 +122,30 @@
 
   /* Filters */
   .locker-controls{ margin-top:22px; display:flex; flex-direction:column; gap:12px; }
+  /* One toolbar look (owner: "kinda sloppy"): every control 34px tall.
+     Filters stay pills; the settings are labelled dropdowns and one joined
+     group of layout toggles; the actions are quiet text buttons, set apart. */
+  .locker-controls .chip, .locker-controls .fold-all{ display:inline-flex; align-items:center; min-height:34px; padding-top:0; padding-bottom:0; }
+  .locker-controls select.chip-select, .locker-controls .sort-label select{
+    appearance:none; -webkit-appearance:none; min-height:34px; padding:0 30px 0 12px; border-radius:999px; font-weight:600; color:var(--text);
+    background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center; }
+  .locker-controls .sort-label{ gap:0; padding-left:12px; border:1px solid var(--panel-border); border-radius:8px; background:var(--panel); }
+  .locker-controls .sort-label > span{ font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-dim); }
+  .locker-controls .sort-label select{ width:auto; min-width:0; min-height:32px; padding-left:8px; border:0; border-radius:0 8px 8px 0; background-color:transparent; }
+  .locker-controls .sort-label:focus-within{ border-color:var(--accent-text); }
+  .view-toggles{ display:inline-flex; border:1px solid var(--panel-border); border-radius:8px; overflow:hidden; background:var(--panel); }
+  .view-toggles .chip{ min-height:32px; border:0; border-radius:0; background:transparent; }
+  .view-toggles .chip + .chip{ border-left:1px solid var(--panel-border); }
+  .view-toggles .chip[aria-pressed="true"]{ background:var(--accent-fill); color:var(--on-accent); }
+  .view-toggles .chip:focus-visible{ outline:2px solid var(--accent-text); outline-offset:-2px; }
+  .locker-controls .chip-actions{ gap:2px; margin-left:auto; padding-left:0; border-left:0; }
+  /* Two rows: filters + the count, then settings + layout + actions. */
+  .chip-line .locker-count{ margin-left:auto; }
+  @media (min-width:641px){ .locker-controls .phone-only{ display:none; } }
+  @media (max-width:640px){ .chip-line .locker-count{ margin-left:0; } } /* Search help: the Filters button opens it */
+  .locker-controls .chip-actions .fold-all{ border-color:transparent; border-radius:8px; }
+  .locker-controls .chip-actions .fold-all:hover{ border-color:transparent; background:var(--panel); }
+  .locker-controls .chip-actions .fold-all[aria-expanded="true"]{ background:var(--accent-dim); border-color:transparent; }
   .search-box input{
     width:100%; background:var(--panel); border:1px solid var(--panel-border); color:var(--text);
     font-family:var(--font-sans); font-size:15px; padding:13px 16px; border-radius:10px; outline:none;
@@ -132,6 +156,8 @@
   .search-box input{ flex:1; min-width:0; }
   .search-help-btn{ flex:none; padding:0 14px; border-radius:10px; border:1px solid var(--panel-border); background:var(--panel); color:var(--text); font:inherit; font-size:14px; cursor:pointer; }
   .search-help-btn:hover, .search-help-btn[aria-expanded="true"]{ border-color:var(--accent-text); }
+  .phone-only, .search-help-btn .fb-n{ display:none; }
+  @media (max-width:1099px){ .wide-only{ display:none !important; } }
   .search-suggest{ position:fixed; z-index:30; margin:0; padding:4px; list-style:none; background:var(--bg); border:1px solid var(--panel-border); border-radius:10px; box-shadow:0 10px 28px rgba(0,0,0,0.35); }
   .search-suggest[hidden]{ display:none; }
   .search-suggest li{ padding:8px 10px; border-radius:6px; font-size:14px; cursor:pointer; color:var(--text); }
@@ -185,17 +211,18 @@
   .view-tab span{ font-family:var(--font-sans); font-weight:500; font-size:13px; letter-spacing:0; color:var(--text-dim); margin-left:4px; }
   .view-tab{ white-space:nowrap; }
   .view-tab .tab-long{ font:inherit; }
-  /* Six tabs: on a phone the row scrolls sideways on its own (the page never does). */
+  /* Phones: one switcher ("Gear ▾") instead of six tabs; it opens them as a list. */
+  .view-switch{ display:none; }
   @media (max-width:640px){
-    .view-tabs{ gap:0; overflow-x:auto; scrollbar-width:none; }
-    .view-tabs::-webkit-scrollbar{ display:none; }
-    .view-tab{ font-size:13.5px; letter-spacing:0.02em; padding:10px 6px; }
-    .view-tab span{ font-size:12px; margin-left:3px; }
-  }
-  /* Narrow phones: "Sets" and "Rolls", so all six tabs fit on one line. */
-  @media (max-width:420px){
-    .view-tab .tab-long{ display:none; }
-    .view-tab{ padding:10px 4px; letter-spacing:0; font-size:13px; }
+    .view-switch{ display:inline-flex; align-items:center; gap:8px; margin-top:8px; min-height:40px; padding:6px 2px; border:0; background:none; cursor:pointer;
+      font-family:'Oswald', sans-serif; font-weight:600; font-size:17px; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent-text); }
+    .view-switch #view-switch-name span{ font-family:var(--font-sans); font-weight:500; font-size:13px; letter-spacing:0; color:var(--text-dim); margin-left:4px; }
+    .vs-chev{ width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg) translate(-2px, -2px); transition:transform 0.15s ease; }
+    .view-switch[aria-expanded="true"] .vs-chev{ transform:rotate(-135deg) translate(-2px, -2px); }
+    body:not(.views-open) .view-tabs{ display:none; }
+    .view-tabs{ flex-direction:column; gap:0; margin-top:4px; padding:4px; border:1px solid var(--edge); border-radius:12px; background:var(--panel); }
+    .view-tab{ display:block; min-height:44px; padding:11px 12px; text-align:left; border-bottom:0; border-radius:8px; margin:0; }
+    .view-tab[aria-selected="true"]{ background:var(--accent-dim); }
   }
   /* Copies: a weapon's copies split by the perks you want. */
   .cp-list{ list-style:none; margin:16px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap:8px 12px; }
@@ -345,7 +372,8 @@
   .bucket-toggle .chev{ width:8px; height:8px; border-right:2px solid var(--accent-text); border-bottom:2px solid var(--accent-text); transform:rotate(45deg) translate(-2px, -2px); transition:transform 0.15s ease; align-self:center; }
   .bucket.folded .bucket-toggle .chev{ transform:rotate(-45deg); }
   .bucket-toggle:hover{ color:var(--accent-text); }
-  .owner-group.clipped .item-tile:nth-child(n+11){ display:none; } /* PHONE_ROW_PREVIEW in locker.js */
+  .owner-group.clipped .item-tile:nth-child(n+11){ display:none; } /* rowPreview() in locker.js */
+  @media (max-width:640px){ .owner-group.clipped .item-tile:nth-child(n+9){ display:none; } }
   /* Searching (applySearch): vault previews open up, empty rows/slots hide */
   #buckets.searching .owner-group.clipped .item-tile:not([hidden]){ display:block; }
   #buckets.searching .vault-more{ display:none; }
@@ -451,7 +479,7 @@
   .mod-choice img{ width:32px; height:32px; flex:none; background:#1d2333; }
   .mod-sq[aria-pressed="true"]{ outline:2px solid var(--accent-text); outline-offset:2px; }
   /* Item popup layout. Phones: one scrolling column, perks first, then the
-     details panel; the actions open from the Equip, move, tag… button.
+     details panel; Equip / move / More sit at the bottom (.quick-acts).
      Wide screens (below): item left, details panel + actions right. */
   .act-toggle{ display:block; width:calc(100% - 32px); margin:10px 16px 0; padding:9px 12px; border-radius:8px; border:1px solid var(--panel-border); background:var(--panel); color:var(--text); font:inherit; font-size:14px; font-weight:600; text-align:left; cursor:pointer; }
   .dlg-main{ display:flex; flex-direction:column; flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
@@ -483,9 +511,31 @@
   html, body{ overflow-x:clip; }
   /* While a popup is open the page behind it doesn't scroll. */
   html.dlg-lock, html.dlg-lock body{ overflow:hidden; }
+  /* Phones: Equip / move / More pinned to the bottom of the sheet, at the thumb. */
+  .quick-acts{ position:sticky; bottom:0; z-index:3; display:flex; gap:8px; padding:8px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--panel-border); background:linear-gradient(var(--panel), var(--panel)), var(--bg); }
+  .quick-acts{ flex-wrap:wrap; justify-content:space-between; gap:8px 10px; }
+  /* Equip and Move live in that bar, so More doesn't repeat them. */
+  @media (max-width:899px){ .dlg-actions .act-place{ display:none; } }
+  .qa-group{ display:flex; flex-direction:column; gap:4px; }
+  .qa-label{ font-size:12px; font-weight:600; color:var(--text-dim); }
+  .qa-row{ display:flex; gap:4px; }
+  .qa-icon{ position:relative; display:grid; place-items:center; width:40px; height:40px; padding:0; overflow:hidden; border-radius:8px; border:1px solid var(--edge); background:var(--bg); color:var(--text); cursor:pointer; }
+  .qa-icon img{ width:100%; height:100%; object-fit:cover; }
+  .qa-icon:hover, .qa-icon:focus-visible{ border-color:var(--accent-text); }
+  .qa-icon[aria-disabled="true"]{ opacity:0.4; border-style:dashed; cursor:default; }
+  .qa-icon.working::after{ content:""; position:absolute; inset:0; margin:auto; width:18px; height:18px; border:2px solid #fff; border-right-color:transparent; border-radius:50%; background:none; animation:rf-spin 0.7s linear infinite; }
+  .qa-icon.working img{ opacity:0.5; }
+  .quick-acts .act-toggle{ flex:none; width:40px; height:40px; margin:0; padding:0; border-radius:8px; text-align:center; font-size:20px; line-height:1; }
+  dialog.item-dialog[data-view="item"] .locker-toast{ bottom:calc(84px + env(safe-area-inset-bottom)); }
+  .act-btn.working::after{ content:""; width:13px; height:13px; flex:none; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:rf-spin 0.7s linear infinite; }
+  @keyframes rf-spin{ to{ transform:rotate(360deg); } }
+  .item-tile.pending{ animation:tile-pend 0.7s ease-in-out infinite alternate; }
+  @keyframes tile-pend{ to{ opacity:0.45; } }
+  @media (prefers-reduced-motion:reduce){ .act-btn.working::after, .qa-icon.working::after{ animation:none; } .item-tile.pending{ animation:none; opacity:0.6; } }
   @media (min-width:900px){
     dialog.item-dialog[data-view="item"]{ width:min(980px, calc(100vw - 48px)); }
-    .act-toggle{ display:none; }
+    .act-toggle, .quick-acts{ display:none; }
+    dialog.item-dialog[data-view="item"] .locker-toast{ bottom:20px; }
     .dlg-main{ display:grid; grid-template-columns:minmax(0, 1fr) 400px; grid-template-rows:minmax(0, 1fr); overflow:hidden; }
     .dlg-main > .dlg-body{ overflow-y:auto; min-height:0; }
     .dlg-side{ display:flex; flex-direction:column; gap:12px; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:12px 14px 16px; border-left:1px solid var(--panel-border); background:var(--panel); }
@@ -493,6 +543,14 @@
     /* Fixed height: a long description scrolls inside it, nothing below jumps. */
     .dlg-side > .plug-info{ flex:none; height:260px; max-height:none; background:var(--bg); }
     .dlg-side > .dlg-actions, dialog.acts-open .dlg-side > .dlg-actions{ display:flex; padding:0; border:0; background:none; }
+  }
+  @media (min-width:1100px){
+    dialog.item-dialog.pop[data-view="item"]{ width:min(880px, calc(100vw - 24px)); max-height:calc(100vh - 24px); margin:0; inset:auto; left:var(--pop-x, 12px); top:var(--pop-y, 12px); }
+    dialog.item-dialog.pop[data-view="item"]::backdrop{ background:rgba(4,6,12,0.35); }
+    .pop[data-view="item"] .dlg-main{ grid-template-columns:minmax(0, 1fr) 320px; }
+    .pop[data-view="item"] .dlg-side > .plug-info{ height:200px; }
+    .pop[data-view="item"] .quick-acts{ display:flex; position:static; justify-content:flex-start; gap:8px 28px; padding:10px 16px 12px; }
+    .pop[data-view="item"] .qa-more, .pop[data-view="item"] .dlg-actions .act-place{ display:none; }
   }
   .plug-info{ margin-top:12px; padding:9px 11px; border-radius:8px; border:1px solid var(--panel-border); background:var(--panel); font-size:13.5px; color:var(--text-dim); }
   .plug-info b{ color:var(--text); }
@@ -545,6 +603,11 @@
     dialog.item-dialog[open]:modal{ animation:rf-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
     dialog.item-dialog.drawer[open]{ animation:rf-rise 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
   }
+  @media (prefers-reduced-motion:no-preference) and (max-width:640px){
+    dialog.item-dialog[open]:modal{ animation:rf-sheet 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes rf-sheet{ from{ transform:translateY(100%); } }
+  }
+  @media (prefers-reduced-motion:reduce){ .locker-toast.with-item.busy::after{ animation:none; } }
   .locker-toast.has-action{ pointer-events:auto; }
   .toast-code{ display:block; margin-top:4px; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-dim); }
   .toast-action{ display:block; margin-top:8px; padding:6px 14px; border-radius:999px; border:1px solid var(--accent-fill); background:var(--accent-fill); color:var(--on-accent); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
@@ -571,6 +634,17 @@
   .pm-grid .item-tile img.icon{ height:100%; } /* postmaster: small, the count sits on the icon */
   .pm-grid .tile-power{ background:rgba(0,0,0,0.78); }
   .pm-tile:not(.tier-5):not(.tier-6){ border-color:var(--panel-border); }
+  /* Narrow layouts: each character's postmaster is a slot in its inventory (DIM mobile) */
+  .bucket.postmaster.char-pm{ margin-top:30px; padding:0; border:0; border-radius:0; background:none; }
+  .bucket.postmaster.char-pm h2{ margin:0 0 12px; font-size:17px; }
+  .bucket.postmaster.char-pm.folded h2{ margin-bottom:0; }
+  .char-pm .pm-body{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-top:0; }
+  .char-pm .pm-body[hidden]{ display:none; }
+  .char-pm .pm-grid{ flex:1 1 100%; }
+  .bucket h2 .pm-warn, .bucket-toggle span.pm-warn{ color:#e5534b; font-weight:600; }
+  [data-mode="light"] .bucket h2 .pm-warn{ color:#b42318; }
+  .char-pm.nearly-full .pm-body{ padding:10px; border-radius:12px; background:rgba(217,83,79,0.14); box-shadow:inset 0 0 0 1px rgba(217,83,79,0.5); }
+  .char-pm .pm-all{ min-height:36px; padding:6px 16px; }
   /* Tags */
   .tile-badges{ position:absolute; top:2px; right:2px; display:flex; gap:2px; }
   .tile-badges .tile-badge{ position:static; }
@@ -1082,10 +1156,85 @@
      under their cards (the card row has one more column, the vault), then
      each slot's vault items run full width, armor one row per class. */
   @media (min-width:1100px){
-    .locker-root, .hero-compact{ max-width:1640px; }
+    /* The whole window, as DIM: more of the vault fits on each row. */
+    .locker-root, .hero-compact{ max-width:none; padding-left:24px; padding-right:24px; }
+    nav.site-nav{ max-width:none; }
     div.owner-card{ cursor:default; }
   }
   .all-chars{ display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:12px; width:calc((100% + 12px) * var(--n) / (var(--n) + 1) - 12px); }
+  /* Character + vault (wide): the character (equipped | 3 x 3) on the left, the slot's vault beside it. */
+  .slot-body.pair-row{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:20px; align-items:start; }
+  .pair-row .all-chars{ width:auto; }
+  .pair-row .slot-inv{ grid-template-columns:repeat(3, var(--tile)); }
+  .pair-row .vault-all{ margin-top:0; padding-left:20px; border-left:1px dashed var(--panel-border); }
+  .pair-vault{ margin-top:10px; }
+  /* Vault beside: compact character columns (equipped | 3 across), the
+     vault filling the rest; the cards above take the same widths. */
+  .locker-root{ --col:calc(var(--tile) * 4 + var(--tile-gap) * 2 + 29px); }
+  @media (min-width:1100px){ .vault-side .owner-grid{ grid-template-columns:repeat(var(--chars, 3), var(--col)) minmax(0, 1fr); } }
+  .slot-body.side-row{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:20px; align-items:start; }
+  .side-row .all-chars{ width:auto; grid-template-columns:repeat(var(--n), var(--col)); }
+  .side-row .slot-inv{ grid-template-columns:repeat(3, var(--tile)); }
+  /* The character's inventory as a 3 x 3 grid beside the equipped item, as
+     in game and DIM (owner), on every layout wider than a phone. */
+  .char-slot .slot-inv{ grid-template-columns:repeat(3, var(--tile)); }
+  .side-row .vault-all{ margin-top:0; padding-top:0; padding-left:20px; border-top:0; border-left:1px dashed var(--panel-border); }
+  /* Postmaster row (wide): each character's in its column, red when nearly full. */
+  /* Small tiles (DIM's size), wide screens only: more of the vault per row. */
+  @media (min-width:1100px){
+    .locker-root.tiles-small{ --tile:48px; --tile-gap:4px; --bar:14px; }
+    .tiles-small .item-tile{ border-width:1px; }
+    .tiles-small .tile-power{ padding:0 2px; letter-spacing:-0.02em; }
+    .tiles-small .tile-power img{ width:10px; height:10px; margin-top:2px; }
+    .tiles-small .tile-total{ display:none; } /* "100 440" doesn't fit; Power only, as DIM's tiles */
+    .tiles-small .tile-badge{ min-width:15px; height:15px; line-height:15px; border-radius:8px; }
+    .tiles-small .char-slot{ gap:8px; }
+    .tiles-small .slot-equipped{ padding-right:8px; }
+    .locker-root.tiles-small{ --col:calc(var(--tile) * 4 + var(--tile-gap) * 2 + 17px); }
+  }
+  /* Item feed (DIM's): newest gear first, in a panel on the right (wide screens). */
+  .feed-tab, .item-feed{ display:none; }
+  @media (min-width:1100px){
+    .feed-tab:not([hidden]){ display:block; position:fixed; right:0; top:50%; z-index:25; padding:12px 8px; writing-mode:vertical-rl; transform:translateY(-50%);
+      border:1px solid var(--edge); border-radius:8px 0 0 8px; background:var(--panel); color:var(--text); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+    .feed-tab:hover{ border-color:var(--accent-text); }
+    body.feed-open .feed-tab{ display:none; }
+    .item-feed:not([hidden]){ display:flex; flex-direction:column; position:fixed; top:0; right:0; bottom:0; z-index:25; width:340px; border-left:1px solid var(--edge); background:linear-gradient(var(--panel), var(--panel)), var(--bg); }
+    /* Room for the tab, or for the open panel, so neither covers the page. */
+    body.feed-ready{ padding-right:36px; }
+    body.feed-open{ padding-right:340px; }
+  }
+  .feed-top{ display:flex; align-items:center; justify-content:space-between; padding:12px 12px 6px 16px; }
+  .feed-top h2{ margin:0; font-size:17px; }
+  .feed-top .dlg-close{ position:static; }
+  .feed-controls{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 16px 10px; border-bottom:1px solid var(--panel-border); }
+  .feed-check{ display:inline-flex; align-items:center; gap:6px; min-height:32px; font-size:14px; cursor:pointer; }
+  .feed-list{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; margin:0; padding:6px 16px 12px; list-style:none; }
+  .feed-row{ display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--panel-border); }
+  .feed-row .item-tile{ flex:none; --tile:52px; --bar:15px; }
+  .feed-info{ min-width:0; flex:1; display:flex; flex-direction:column; gap:4px; }
+  .feed-name{ font-weight:600; line-height:1.25; }
+  .feed-type{ font-size:13px; color:var(--text-dim); }
+  .feed-perks{ display:flex; flex-direction:column; gap:2px; margin:0; padding:0; list-style:none; font-size:13px; }
+  .feed-perks li{ display:flex; align-items:center; gap:6px; }
+  .feed-perks img{ width:18px; height:18px; flex:none; border-radius:50%; background:#1d2333; }
+  .feed-stats{ display:flex; flex-wrap:wrap; gap:2px 10px; font-family:'JetBrains Mono', monospace; font-size:12px; }
+  .feed-stats img{ width:12px; height:12px; vertical-align:-1px; margin-right:3px; }
+  .feed-tags{ display:flex; gap:4px; margin-top:2px; }
+  .feed-tags button{ display:grid; place-items:center; width:32px; height:32px; padding:0; border-radius:6px; border:1px solid var(--panel-border); background:var(--bg); color:var(--text-dim); cursor:pointer; }
+  .feed-tags button svg{ width:16px; height:16px; }
+  .feed-tags button:hover{ border-color:var(--accent-text); color:var(--text); }
+  .feed-tags button[aria-pressed="true"]{ border-color:var(--accent-text); background:var(--accent-dim); color:var(--accent-text); }
+  .feed-empty{ padding:20px 0; color:var(--text-dim); font-size:14px; }
+  .feed-more{ margin:8px 16px 16px; }
+  .bucket.postmaster.pm-wide{ padding:0; border:0; border-radius:0; background:none; }
+  .bucket.postmaster.pm-wide h2{ margin:0 0 12px; font-size:17px; }
+  .bucket.postmaster.pm-wide.folded h2{ margin-bottom:0; }
+  .pm-cell{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; padding:8px; border-radius:10px; }
+  .pm-cell .pm-grid{ width:100%; }
+  .pm-count{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-dim); }
+  .pm-cell.nearly-full{ background:rgba(217,83,79,0.14); box-shadow:inset 0 0 0 1px rgba(217,83,79,0.5); }
+  .pm-cell.nearly-full .pm-count{ color:var(--text); font-weight:600; }
   .cell-count{ margin-top:6px; text-align:center; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-dim); }
   .cell-count.full{ color:#e5534b; }
   [data-mode="light"] .cell-count.full{ color:#b42318; }
@@ -1094,6 +1243,16 @@
   .vault-class + .vault-class{ border-top:1px solid var(--panel-border); }
   .vault-class-label{ flex:none; width:110px; padding-top:4px; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-dim); }
   .vault-class .item-grid{ flex:1; min-width:0; }
+  /* Wide: the type (or class) groups sit side by side and wrap, label on
+     top, so a type with two items doesn't take a whole row. */
+  @media (min-width:1100px){
+    .vault-all{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:14px 28px; }
+    .vault-all > .group-label, .vault-all > .group-empty, .vault-all > .vault-class.flat{ flex-basis:100%; margin-bottom:0; }
+    .vault-all > .vault-class{ display:block; max-width:100%; padding:0; }
+    .vault-all > .vault-class + .vault-class{ border-top:0; }
+    .vault-all .vault-class-label{ display:block; width:auto; padding:0 0 6px; }
+    .vault-all > .vault-class:not(.flat) .item-grid{ display:flex; flex-wrap:wrap; }
+  }
   .drop-bar{ position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:50; display:flex; align-items:center; gap:8px; padding:8px; border-radius:12px;
     border:1px solid var(--edge); background:var(--bg); box-shadow:0 14px 40px -12px rgba(0,0,0,0.6), 0 0 24px -10px var(--glow); }
   .drop-bar[hidden]{ display:none; }
@@ -1109,6 +1268,18 @@
     .locker-root{ padding:0 16px 80px; }
     .hero-compact{ padding:0 16px; margin-top:10px; }
     .hero-compact h1.title{ font-size:22px; }
+    /* Phones: the gear comes first, as in DIM. The heading stays for screen
+       readers; filters, sort and the actions fold behind "Filters" by the
+       search box. The postmaster is in each character's inventory. */
+    .hero-compact{ position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .locker-head{ margin-top:6px; padding:8px 0; }
+    body:not(.controls-open) .locker-controls{ margin-top:0; gap:0; }
+    body:not(.controls-open) .locker-controls > .chip-line, body:not(.controls-open) .locker-controls > .chip-meta, body:not(.controls-open) .bulk-row{ display:none; }
+    .locker-controls{ margin-top:14px; }
+    .phone-only{ display:inline-flex; }
+    .search-help-btn .fb-n{ display:inline-grid; place-items:center; min-width:20px; height:20px; margin-left:6px; padding:0 5px; border-radius:999px; background:var(--accent-fill); color:var(--on-accent); font-size:12px; font-weight:700; }
+    .search-help-btn .fb-n:empty{ display:none; }
+    #buckets{ margin-top:12px; }
     /* Filter chips: one swipeable line instead of three rows. */
     .chip-row{ flex:1 0 100%; flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; padding-bottom:2px; }
     .chip-row::-webkit-scrollbar{ display:none; }
@@ -1122,14 +1293,62 @@
     /* "◆ 451" on phones; "Power" stays for screen readers */
     .owner-pw{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
     .owner-card:not(.vault) .owner-meta::before{ content:"◆ "; color:var(--accent); }
+    /* DIM-style carousel: the middle card is the one shown, its neighbours
+       peek in at the edges; swiping snaps the next one into place. */
+    .owner-grid.carousel{ position:relative; display:flex; gap:8px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none;
+      -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+    .owner-grid.carousel::-webkit-scrollbar{ display:none; }
+    .owner-grid.carousel::before, .owner-grid.carousel::after{ content:""; flex:none; width:calc((100% - 52%) / 2 - 8px); }
+    .owner-grid.carousel .owner-card{ flex:none; width:52%; scroll-snap-align:center; }
+    .owner-grid.carousel .owner-card[aria-pressed="false"]{ opacity:0.6; }
+    /* Short cards, as in DIM: name over power, one line each. */
+    .owner-grid.carousel .owner-card{ min-height:0; padding:5px 10px; justify-content:center; }
+    .owner-grid.carousel .owner-card .owner-name{ font-size:15px; line-height:1.25; }
+    .owner-grid.carousel .owner-card .owner-meta{ line-height:1.3; }
+    /* Weapons / Armor / Inventory along the bottom (DIM mobile). */
+    .phone-tabs:not([hidden]){ position:fixed; left:0; right:0; bottom:0; z-index:30; display:grid; grid-template-columns:repeat(3, 1fr);
+      padding-bottom:env(safe-area-inset-bottom); background:var(--bg); border-top:1px solid var(--edge); }
+    .phone-tabs button{ position:relative; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:52px; border:0; background:none; color:var(--text-dim);
+      font-family:'Oswald', sans-serif; font-weight:600; font-size:14px; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; }
+    .phone-tabs button[aria-pressed="true"]{ color:var(--accent-text); }
+    .phone-tabs button[aria-pressed="true"]::before{ content:""; position:absolute; top:-1px; left:22%; right:22%; height:2px; background:var(--accent-fill); }
+    .pt-n{ display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:var(--panel); border:1px solid var(--edge); color:var(--text);
+      font-family:var(--font-sans); font-size:12px; font-weight:700; letter-spacing:0; }
+    .pt-n:empty{ display:none; }
+    .pt-n.full{ background:#d9534f; border-color:#d9534f; color:#fff; }
+    body.phone-tabbed{ padding-bottom:calc(53px + env(safe-area-inset-bottom)); }
+    /* DIM's transfer card: full width at the bottom, the item's icon, its
+       name, what's happening, and a spinner that turns into a tick. */
+    .locker-toast.with-item{ left:0; right:0; max-width:none; transform:translateY(20px); display:grid; grid-template-columns:48px 1fr 28px; column-gap:12px; align-items:center;
+      padding:10px 16px calc(10px + env(safe-area-inset-bottom)); border-radius:14px 14px 0 0; border-width:1px 0 0; }
+    .locker-toast.with-item.show{ transform:none; }
+    .locker-toast.with-item::before{ display:none; }
+    .locker-toast.with-item .toast-icon{ grid-row:1 / span 3; width:48px; height:48px; border-radius:6px; }
+    .locker-toast.with-item .toast-name{ grid-column:2; font-size:15px; }
+    .locker-toast.with-item > :not(.toast-icon):not(.toast-name){ grid-column:2; }
+    .locker-toast.with-item::after{ content:""; grid-column:3; grid-row:1 / span 3; justify-self:end; width:22px; height:22px; border-radius:50%; }
+    .locker-toast.with-item.busy::after{ border:3px solid var(--accent-text); border-right-color:transparent; animation:rf-spin 0.8s linear infinite; }
+    .locker-toast.with-item.ok{ border-top:2px solid #3fb950; }
+    .locker-toast.with-item.ok::after{ background:#3fb950 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
+    .locker-toast.with-item.error{ border-top:2px solid #d9534f; }
+    .locker-toast.with-item.error::after{ background:#d9534f; }
+    body.phone-tabbed .locker-toast.with-item{ bottom:calc(53px + env(safe-area-inset-bottom)); padding-bottom:10px; }
+    /* The item card slides up from the bottom and leaves the grid in view above it. */
+    dialog.item-dialog[data-view="item"]{ max-height:80vh; }
+    body.phone-tabbed .locker-toast{ bottom:calc(68px + env(safe-area-inset-bottom)); }
+    .bucket{ margin-top:22px; }
+    .bucket h2{ font-size:15px; }
+    .inv-group .mat-list{ padding:4px 12px; border-radius:12px; border:1px solid var(--edge); background:var(--panel); }
     /* 5 across: 32px page gutters, 17px for the equipped divider, 4 gaps */
-    .locker-root{ --tile-gap:6px; --bar:19px; --tile:clamp(56px, calc((100vw - 32px - 17px - 4 * 6px) / 5), 84px); }
+    .locker-root{ --tile-gap:6px; --bar:19px; --tile:clamp(56px, calc((100vw - 32px - 17px - 3 * 6px) / 4), 88px); }
+    /* Equipped + a 3 x 3 inventory (owner: like the game and DIM); the vault rows match, 4 across. */
+    .char-slot .slot-inv{ grid-template-columns:repeat(3, var(--tile)); }
     .char-slot{ gap:8px; }
     .slot-equipped{ padding-right:8px; }
     .tile-power{ font-size:13px; }
     /* Phone: count + Table, then Sort, then the actions. */
-    .chip-meta #table-toggle{ order:1; }
-    .chip-meta .sort-label{ order:2; flex:1 0 100%; }
+    .chip-meta .view-toggles{ order:1; }
+    .chip-meta .sort-label{ order:2; flex:1 1 40%; }
     .chip-meta .sort-label select{ flex:1; }
     .chip-actions{ order:3; flex:1 0 100%; padding-left:0; border-left:0; }
     .vault-class{ flex-direction:column; align-items:stretch; gap:6px; }
@@ -1162,7 +1381,8 @@
     <!-- Outside the pinned header: its clip-path would cut the list off. -->
     <ul class="search-suggest" id="search-suggest" role="listbox" aria-label="Filter suggestions" hidden></ul>
 
-    <div class="view-tabs" role="tablist" aria-label="Locker views">
+    <button type="button" class="view-switch" id="view-switch" aria-expanded="false" aria-controls="view-tabs"><span class="sr-only">Locker view: </span><span id="view-switch-name">Gear</span><span class="vs-chev" aria-hidden="true"></span></button>
+    <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Locker views">
       <button class="view-tab" type="button" role="tab" id="tab-gear" aria-controls="view-gear" aria-selected="true">Gear</button>
       <button class="view-tab" type="button" role="tab" id="tab-loadouts" aria-controls="view-loadouts" aria-selected="false" tabindex="-1">Loadouts <span id="lo-count"></span></button>
       <button class="view-tab" type="button" role="tab" id="tab-builder" aria-controls="view-builder" aria-selected="false" tabindex="-1">Builder</button>
@@ -1178,7 +1398,7 @@
       <div class="farm-row" id="community-row" role="group" aria-label="Community rolls"></div>
       <div class="farm-row" id="clarity-row" role="group" aria-label="Perk insights"></div>
     </div>
-    <div class="locker-controls">
+    <div class="locker-controls" id="locker-controls">
       <div id="search-help-slot"></div>
       <p class="search-hint" id="search-hint" role="status" hidden></p>
       <div class="chip-line">
@@ -1205,10 +1425,10 @@
           <option value="note">Has a note</option>
         </select>
       </div>
+      <span class="locker-count" id="locker-count" aria-live="polite"></span>
       </div>
-      <!-- Count on the left; how it's shown and what you can do on the right. -->
+      <!-- How it's shown on the left, what you can do on the right. -->
       <div class="chip-meta">
-          <span class="locker-count" id="locker-count" aria-live="polite"></span>
           <label class="sort-label"><span>Sort</span><select class="chip chip-select" id="sort-by">
             <option value="power">Power</option>
             <option value="name">Name</option>
@@ -1216,14 +1436,27 @@
             <option value="newest">Newest</option>
             <option value="stats">Armor stat total</option>
           </select></label>
-          <button type="button" class="chip" id="table-toggle" aria-pressed="false">Table</button>
-          <span class="chip-actions"><button type="button" class="fold-all" id="new-clear" hidden></button><button type="button" class="fold-all" id="materials-btn">Materials</button><button type="button" class="fold-all" id="tools-btn" aria-expanded="false" aria-controls="tools-panel">Tools</button><button type="button" class="fold-all" id="locker-refresh">Refresh</button><button type="button" class="fold-all" id="fold-all">Collapse all</button></span>
+          <label class="sort-label"><span>Vault</span><select class="chip chip-select" id="group-by">
+            <option value="type">Grouped by type</option>
+            <option value="none">One grid</option>
+          </select></label>
+          <label class="sort-label wide-only"><span>Tiles</span><select class="chip chip-select" id="tile-size">
+            <option value="large">Large</option>
+            <option value="small">Small</option>
+          </select></label>
+          <span class="view-toggles" role="group" aria-label="Layout"><button type="button" class="chip" id="table-toggle" aria-pressed="false">Table</button><button type="button" class="chip" id="pair-toggle" aria-pressed="false">Character + vault</button><button type="button" class="chip wide-only" id="side-toggle" aria-pressed="false">Vault beside</button></span>
+          <span class="chip-actions"><button type="button" class="fold-all phone-only" id="search-help-chip" aria-expanded="false" aria-controls="search-help">Search help</button><button type="button" class="fold-all" id="new-clear" hidden></button><button type="button" class="fold-all" id="materials-btn">Materials</button><button type="button" class="fold-all" id="tools-btn" aria-expanded="false" aria-controls="tools-panel">Tools</button><button type="button" class="fold-all" id="locker-refresh">Refresh</button><button type="button" class="fold-all" id="fold-all">Collapse all</button></span>
       </div>
     </div>
 
     <div class="bulk-row" id="bulk-row" role="group" aria-label="Act on the items shown" hidden></div>
     <div id="buckets"></div>
     <div class="drop-bar" id="drop-bar" hidden></div>
+    <nav class="phone-tabs" id="phone-tabs" aria-label="Gear sections" hidden>
+      <button type="button" data-ptab="weapons" aria-pressed="true">Weapons</button>
+      <button type="button" data-ptab="armor" aria-pressed="false">Armor</button>
+      <button type="button" data-ptab="inventory" aria-pressed="false">Inventory<span class="pt-n"></span></button>
+    </nav>
     </div>
 
     <div id="view-loadouts" class="lo-view" role="tabpanel" aria-labelledby="tab-loadouts" hidden></div>
@@ -1243,6 +1476,19 @@
     <div id="view-copies" role="tabpanel" aria-labelledby="tab-copies" tabindex="-1" hidden></div>
   </div>
 </div>
+<button type="button" class="feed-tab" id="feed-tab" aria-expanded="false" aria-controls="item-feed" hidden>Item feed</button>
+<aside class="item-feed" id="item-feed" aria-labelledby="feed-head" hidden>
+  <div class="feed-top">
+    <h2 id="feed-head">Item feed</h2>
+    <button type="button" class="dlg-close" id="feed-close" aria-label="Close the item feed">×</button>
+  </div>
+  <div class="feed-controls">
+    <label class="feed-check"><input type="checkbox" id="feed-hide-tagged"> Hide tagged</label>
+    <button type="button" class="fold-all" id="feed-clear">Clear feed</button>
+  </div>
+  <ul class="feed-list" id="feed-list"></ul>
+  <button type="button" class="fold-all feed-more" id="feed-more" hidden>Show more</button>
+</aside>
 
 </main>
 
@@ -1260,6 +1506,8 @@
 <script src="assets/activity-index.js"></script>
 <script src="assets/nav.js"></script>
 <script src="assets/optimizer-data.js"></script>
+<script src="assets/gsap.min.js" defer></script>
+<script src="assets/Flip.min.js" defer></script>
 <script src="assets/locker.js"></script>
 </body>
 </html>
