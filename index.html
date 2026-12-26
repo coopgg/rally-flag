@@ -169,6 +169,10 @@
   .info-body{ font-size:14.5px; color:var(--text-dim); line-height:1.7; }
   .info-body p{ margin:0 0 14px; }
   .info-body p:last-child{ margin-bottom:0; }
+  /* The flag, swaying (owner's animation, HANDOFF item 199). Still for reduced motion. */
+  .about-flag{ float:right; width:170px; margin:0 0 12px 28px; border-radius:16px; }
+  .info-body::after{ content:""; display:block; clear:both; }
+  @media (max-width:640px){ .about-flag{ width:92px; margin:4px 0 8px 16px; } }
   .info-body strong{ color:var(--text); }
   .info-body a, .faq-a a{ color:var(--accent-text); text-decoration:underline; text-underline-offset:2px; }
 
@@ -285,6 +289,10 @@
   <div class="info-block">
     <h2 class="info-label">Who makes this</h2>
     <div class="info-body">
+      <video class="rf-flag-loop about-flag" autoplay muted loop playsinline preload="metadata" poster="assets/flag-loop.jpg" width="400" height="626" aria-hidden="true" tabindex="-1">
+        <source src="assets/flag-loop.webm" type="video/webm">
+        <source src="assets/flag-loop.mp4" type="video/mp4">
+      </video>
       <p>Rally Flag is made by <a href="https://www.twitch.tv/coopgg_" target="_blank" rel="noopener">CoopGG<span class="sr-only"> on Twitch (opens in a new tab)</span></a> and a few friends who raid every week and stream it. We built it so raid night needs one tab instead of a dozen.<span id="site-proof"></span></p>
       <p>Everything here comes from our own runs: the rolls we chase, the builds we use, the puzzle solutions we've checked ourselves. When we're not sure about a mechanic, we test it or leave it out.</p>
       <p>No gatekeeping. Whether it's your first raid or your five-hundredth, we'd rather teach you something than watch you struggle.</p>
